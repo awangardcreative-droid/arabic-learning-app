@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+    <title>Изучение арабского с Закарией</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #FFF5E6 0%, #FFE4CC 50%, #FFD4B8 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* HOME PAGE */
+        .page {
+            display: none;
+            width: 100%;
+            height: 100%;
+            animation: slideInUp 0.5s ease-out;
+        }
+
+        .page.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideLeft {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #FF9A56 0%, #FF7A8A 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 0 0 30px 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .lang-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background 0.2s;
+        }
+
+        .lang-btn:active {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            font-weight: 600;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .home-page {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .character {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+            border-radius: 50%;
+            overflow: hidden;
+        }
+
+        .character img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .welcome-text {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .welcome-text h2 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .welcome-text p {
+            font-size: 16px;
+            color: #666;
+        }
+
+        .language-selector {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            width: 90%;
+            max-width: 400px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .language-selector p {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .lang-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .lang-btn-select {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .lang-btn-select.active {
+            background: linear-gradient(135deg, #FF9A56 0%, #FF7A8A 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #FF9A56 0%, #FF7A8A 100%);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 20px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 4px 15px rgba(255, 122, 138, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .start-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* LESSONS PAGE */
+        .lessons-page {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            padding-bottom: 20px;
+        }
+
+        .lessons-list {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .lesson-card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: all 0.2s;
+        }
+
+        .lesson-card:active {
+            transform: scale(0.98);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .lesson-icon {
+            font-size: 40px;
+            min-width: 50px;
+        }
+
+        .lesson-info {
+            flex: 1;
+        }
+
+        .lesson-title {
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .lesson-desc {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .lesson-difficulty {
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .difficulty-easy {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+
+        .difficulty-medium {
+            background: #FFF3E0;
+            color: #E65100;
+        }
+
+        .difficulty-hard {
+            background: #FFEBEE;
+            color: #C62828;
+        }
+
+        /* QUIZ PAGE */
+        .quiz-page {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .quiz-header {
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 8px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 3px;
+            background: rgba(0,0,0,0.1);
+            margin-top: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FF9A56 0%, #FF7A8A 100%);
+            transition: width 0.3s ease;
+        }
+
+        .quiz-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .quiz-character {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            border-radius: 50%;
+            overflow: hidden;
+        }
+
+        .quiz-character img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .arabic-text {
+            font-family: 'Cairo', sans-serif;
+            font-size: 28px;
+            color: #FF7A8A;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #ddd;
+            padding: 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            text-align: left;
+            transition: all 0.2s;
+            font-size: 16px;
+        }
+
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+
+        .option-btn.selected {
+            background: linear-gradient(135deg, #FF9A56 0%, #FF7A8A 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .check-btn {
+            background: linear-gradient(135deg, #FF9A56 0%, #FF7A8A 100%);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            max-width: 400px;
+            transition: transform 0.2s;
+        }
+
+        .check-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .check-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* COMPLETION PAGE */
+        .completion-page {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .completion-emoji {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 0.6s ease-out;
+        }
+
+        .completion-title {
+            font-size: 28px;
+            font-weight: 800;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .completion-score {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .score-number {
+            font-size: 32px;
+            font-weight: 800;
+            color: #FF7A8A;
+        }
+
+        .continue-btn {
+            background: linear-gradient(135deg, #FF9A56 0%, #FF7A8A 100%);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.2s;
+        }
+
+        .continue-btn:active {
+            transform: scale(0.98);
+        }
+
+        @media (max-height: 600px) {
+            .character {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .welcome-text h2 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HOME PAGE -->
+        <div id="homePage" class="page active">
+            <div class="header">
+                <div class="header-top">
+                    <div class="header-title">Закария</div>
+                    <button class="lang-btn" onclick="toggleLanguage()">🌐</button>
+                </div>
+                <div class="stats">
+                    <div class="stat">🔥 <span id="streak">7</span></div>
+                    <div class="stat">🏆 <span id="points">245</span></div>
+                </div>
+            </div>
+
+            <div class="home-page">
+                <div class="character">
+                    <img src="https://d2xsxph8kpxj0f.cloudfront.net/310519663700184134/8qkTTzeG7yScaWiKBzi48E/character_boy_muslim-L5enL5WqA2AUKf59LbfgcK.webp" alt="Закария">
+                </div>
+
+                <div class="welcome-text">
+                    <h2 id="welcomeTitle">Привет! Я Закария 👋</h2>
+                    <p id="welcomeSubtitle">Учи арабский язык с удовольствием</p>
+                </div>
+
+                <div class="language-selector">
+                    <p id="langLabel">Выберите язык</p>
+                    <div class="lang-buttons">
+                        <button class="lang-btn-select active" onclick="setLanguage('ru')">🇷🇺 Русский</button>
+                        <button class="lang-btn-select" onclick="setLanguage('en')">🇬🇧 English</button>
+                    </div>
+                </div>
+
+                <button class="start-btn" onclick="startLessons()" id="startBtn">Начать обучение →</button>
+            </div>
+        </div>
+
+        <!-- LESSONS PAGE -->
+        <div id="lessonsPage" class="page">
+            <div class="header">
+                <div class="header-top">
+                    <button class="back-btn" onclick="goHome()">←</button>
+                    <div class="header-title" id="lessonsTitle">Уроки</div>
+                    <div style="width: 30px;"></div>
+                </div>
+                <div class="stats">
+                    <div class="stat">🔥 <span id="streak2">7</span></div>
+                    <div class="stat">🏆 <span id="points2">245</span></div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="lessons-page">
+                <div class="lessons-list" id="lessonsList"></div>
+            </div>
+        </div>
+
+        <!-- QUIZ PAGE -->
+        <div id="quizPage" class="page">
+            <div class="header">
+                <div class="quiz-header">
+                    <button class="back-btn" onclick="goToLessons()">←</button>
+                    <span id="questionCounter">Вопрос 1 из 2</span>
+                    <div style="width: 30px;"></div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="quizProgress" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="quiz-content">
+                <div class="quiz-character">
+                    <img src="https://d2xsxph8kpxj0f.cloudfront.net/310519663700184134/8qkTTzeG7yScaWiKBzi48E/character_boy_muslim-L5enL5WqA2AUKf59LbfgcK.webp" alt="Закария">
+                </div>
+
+                <div class="question-card">
+                    <div class="question-text" id="questionText"></div>
+                    <div class="arabic-text" id="arabicText" style="display: none;"></div>
+                </div>
+
+                <div class="options" id="optionsContainer"></div>
+
+                <button class="check-btn" onclick="checkAnswer()" id="checkBtn" disabled>Проверить</button>
+            </div>
+        </div>
+
+        <!-- COMPLETION PAGE -->
+        <div id="completionPage" class="page">
+            <div class="header">
+                <div class="header-top">
+                    <div style="width: 30px;"></div>
+                    <div class="header-title" id="completionTitle">Урок завершён!</div>
+                    <div style="width: 30px;"></div>
+                </div>
+            </div>
+
+            <div class="completion-page">
+                <div class="completion-emoji">🎉</div>
+                <div class="completion-title" id="completionMsg">Отлично!</div>
+                <div class="completion-score">
+                    Ты получил <span class="score-number" id="finalScore">20</span> очков
+                </div>
+                <button class="continue-btn" onclick="goToLessons()" id="continueBtn">Продолжить</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Инициализация Telegram Web App
+        if (window.Telegram?.WebApp) {
+            const tg = window.Telegram.WebApp;
+            tg.expand();
+            tg.ready();
+        }
+
+        // Данные
+        let currentLanguage = 'ru';
+        let currentLesson = null;
+        let currentQuestion = 0;
+        let selectedAnswer = null;
+        let correctAnswers = 0;
+        let streak = 7;
+        let points = 245;
+
+        const translations = {
+            ru: {
+                welcomeTitle: 'Привет! Я Закария 👋',
+                welcomeSubtitle: 'Учи арабский язык с удовольствием',
+                langLabel: 'Выберите язык',
+                startBtn: 'Начать обучение →',
+                lessonsTitle: 'Уроки',
+                questionOf: 'Вопрос',
+                of: 'из',
+                checkBtn: 'Проверить',
+                completionMsg: 'Отлично!',
+                completionScore: 'Ты получил',
+                pointsText: 'очков',
+                continueBtn: 'Продолжить'
+            },
+            en: {
+                welcomeTitle: 'Hello! I\'m Zakaria 👋',
+                welcomeSubtitle: 'Learn Arabic with fun',
+                langLabel: 'Select Language',
+                startBtn: 'Start Learning →',
+                lessonsTitle: 'Lessons',
+                questionOf: 'Question',
+                of: 'of',
+                checkBtn: 'Check',
+                completionMsg: 'Great!',
+                completionScore: 'You earned',
+                pointsText: 'points',
+                continueBtn: 'Continue'
+            }
+        };
+
+        const lessons = [
+            { id: 1, title_ru: 'Привет', title_en: 'Hello', desc_ru: 'Основные приветствия', desc_en: 'Basic greetings', icon: '👋', difficulty: 'easy' },
+            { id: 2, title_ru: 'Числа', title_en: 'Numbers', desc_ru: 'Числа от 1 до 10', desc_en: 'Numbers 1-10', icon: '🔢', difficulty: 'easy' },
+            { id: 3, title_ru: 'Цвета', title_en: 'Colors', desc_ru: 'Названия цветов', desc_en: 'Color names', icon: '🎨', difficulty: 'easy' },
+            { id: 4, title_ru: 'Семья', title_en: 'Family', desc_ru: 'Члены семьи', desc_en: 'Family members', icon: '👨‍👩‍👧‍👦', difficulty: 'medium' },
+            { id: 5, title_ru: 'Еда', title_en: 'Food', desc_ru: 'Названия продуктов', desc_en: 'Food names', icon: '🍎', difficulty: 'medium' },
+            { id: 6, title_ru: 'Животные', title_en: 'Animals', desc_ru: 'Названия животных', desc_en: 'Animal names', icon: '🐱', difficulty: 'medium' }
+        ];
+
+        const lessonContent = {
+            1: [
+                { question_ru: 'Как сказать "Привет" на арабском?', question_en: 'How to say "Hello" in Arabic?', options: ['Мархаба', 'Ассаламу алайкум', 'Масса аль-хайр', 'Ва алайкум ассалам'], correct: 'Мархаба', arabic: 'مرحبا' },
+                { question_ru: 'Выберите правильный перевод: السلام عليكم', question_en: 'Choose the correct translation: السلام عليكم', options: ['Привет', 'Мир вам', 'Добрый день', 'Спасибо'], correct: 'Мир вам', arabic: 'السلام عليكم' }
+            ]
+        };
+
+        function t(key) {
+            return translations[currentLanguage][key] || '';
+        }
+
+        function setLanguage(lang) {
+            currentLanguage = lang;
+            document.querySelectorAll('.lang-btn-select').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            updateUI();
+        }
+
+        function toggleLanguage() {
+            currentLanguage = currentLanguage === 'ru' ? 'en' : 'ru';
+            updateUI();
+        }
+
+        function updateUI() {
+            document.getElementById('welcomeTitle').textContent = t('welcomeTitle');
+            document.getElementById('welcomeSubtitle').textContent = t('welcomeSubtitle');
+            document.getElementById('langLabel').textContent = t('langLabel');
+            document.getElementById('startBtn').textContent = t('startBtn');
+            document.getElementById('lessonsTitle').textContent = t('lessonsTitle');
+            document.getElementById('checkBtn').textContent = t('checkBtn');
+            document.getElementById('continueBtn').textContent = t('continueBtn');
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        function startLessons() {
+            renderLessons();
+            showPage('lessonsPage');
+        }
+
+        function renderLessons() {
+            const container = document.getElementById('lessonsList');
+            container.innerHTML = lessons.map(lesson => `
+                <div class="lesson-card" onclick="startQuiz(${lesson.id})">
+                    <div class="lesson-icon">${lesson.icon}</div>
+                    <div class="lesson-info">
+                        <div class="lesson-title">${currentLanguage === 'ru' ? lesson.title_ru : lesson.title_en}</div>
+                        <div class="lesson-desc">${currentLanguage === 'ru' ? lesson.desc_ru : lesson.desc_en}</div>
+                    </div>
+                    <div class="lesson-difficulty difficulty-${lesson.difficulty}">${lesson.difficulty}</div>
+                </div>
+            `).join('');
+        }
+
+        function startQuiz(lessonId) {
+            currentLesson = lessonId;
+            currentQuestion = 0;
+            selectedAnswer = null;
+            correctAnswers = 0;
+            renderQuestion();
+            showPage('quizPage');
+        }
+
+        function renderQuestion() {
+            if (!lessonContent[currentLesson]) return;
+            
+            const content = lessonContent[currentLesson];
+            const question = content[currentQuestion];
+            
+            document.getElementById('questionCounter').textContent = `${t('questionOf')} ${currentQuestion + 1} ${t('of')} ${content.length}`;
+            document.getElementById('quizProgress').style.width = `${((currentQuestion + 1) / content.length) * 100}%`;
+            
+            const questionText = currentLanguage === 'ru' ? question.question_ru : question.question_en;
+            document.getElementById('questionText').textContent = questionText;
+            
+            if (question.arabic) {
+                document.getElementById('arabicText').textContent = question.arabic;
+                document.getElementById('arabicText').style.display = 'block';
+            } else {
+                document.getElementById('arabicText').style.display = 'none';
+            }
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = question.options.map(option => `
+                <button class="option-btn" onclick="selectAnswer('${option}')">${option}</button>
+            `).join('');
+            
+            selectedAnswer = null;
+            document.getElementById('checkBtn').disabled = true;
+        }
+
+        function selectAnswer(answer) {
+            selectedAnswer = answer;
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.toggle('selected', btn.textContent === answer);
+            });
+            document.getElementById('checkBtn').disabled = false;
+        }
+
+        function checkAnswer() {
+            const content = lessonContent[currentLesson];
+            const question = content[currentQuestion];
+            
+            if (question.correct === selectedAnswer) {
+                correctAnswers++;
+                points += 10;
+            }
+            
+            if (currentQuestion < content.length - 1) {
+                currentQuestion++;
+                setTimeout(renderQuestion, 1000);
+            } else {
+                showCompletion();
+            }
+        }
+
+        function showCompletion() {
+            document.getElementById('finalScore').textContent = correctAnswers * 10;
+            showPage('completionPage');
+        }
+
+        function goHome() {
+            showPage('homePage');
+        }
+
+        function goToLessons() {
+            showPage('lessonsPage');
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>
